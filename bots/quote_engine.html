@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resilience Quote Engine v1.0</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f4f6f8; padding: 20px; color: #333; }
+        .card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        h2 { margin-top: 0; color: #1a1a1a; font-size: 1.4rem; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+        input, select { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 1rem; }
+        .row { display: flex; gap: 10px; }
+        .col { flex: 1; }
+        button { background-color: #0d6efd; color: white; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; }
+        button:hover { background-color: #0b5ed7; }
+        .summary { background: #e9f5ff; padding: 15px; border-radius: 8px; margin-top: 15px; border-left: 4px solid #0d6efd; }
+        .total { font-size: 1.8rem; color: #0d6efd; font-weight: bold; text-align: right; }
+        .line-item { display: flex; justify-content: space-between; margin-bottom: 5px; border-bottom: 1px dashed #ccc; padding-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>🛠️ Climate Hardening Audit Quote</h2>
+    
+    <label>Client Name</label>
+    <input type="text" id="clientName" placeholder="e.g. John Doe">
+    
+    <label>Service Type</label>
+    <select id="serviceType" onchange="calculateQuote()">
+        <option value="audit">Climate Hardening Audit ($297 AUD + GST)</option>
+        <option value="insulation">Full Insulation Retrofit (per m²)</option>
+        <option value="weatherproofing">Storm-Proofing & Sealing (Hourly Rate)</option>
+        <option value="roofing">Emergency Roof Flashing/Repair</option>
+    </select>
+
+    <div id="dynamicInputs">
+        <!-- Inputs change based on selection -->
+        <label>Estimated Area (sqm) or Hours</label>
+        <input type="number" id="scope" value="100" oninput="calculateQuote()">
+    </div>
+
+    <button onclick="printQuote()">Generate & Send Quote</button>
+</div>
+
+<div class="card" id="quoteSummary" style="display:none;">
+    <h3>Quote Summary</h3>
+    <div class="line-item"><span>Audit / Labor Fee:</span><span id="baseFee">$0.00</span></div>
+    <div class="line-item"><span>Materials (Est.):</span><span id="matCost">$0.00</span></div>
+    <div class="line-item"><span>GST (10%):</span><span id="gstVal">$0.00</span></div>
+    <hr>
+    <div class="total" id="totalVal">$0.00 AUD</div>
+    <p style="font-size: 0.8rem; color: #666; margin-top: 15px;">* Valid for 14 days. Includes premium "Climate Resilience" warranty.</p>
+</div>
+
+<script>
+    function calculateQuote() {
+        const type = document.getElementById('serviceType').value;
+        const scope = parseFloat(document.getElementById('scope').value) || 0;
+        let base = 0, mats = 0;
+
+        if (type === 'audit') {
+            base = 297;
+            document.getElementById('dynamicInputs').innerHTML = '<label>Detailed Scope Notes (Optional):</label><textarea id="scope" style="width:100%;padding:10px;border-radius:8px;"></textarea>';
+        } else if (type === 'insulation') {
+            base = scope * 63; // Average install rate
+            mats = scope * 25; // Avg material cost per m2
+        } else if (type === 'weatherproofing') {
+            base = scope * 120; // Premium rate for resilience work
+            mats = scope * 15; // Sealants/caulking est.
+        } else if (type === 'roofing') {
+            base = scope * 130;
+            mats = scope * 40;
+        }
+
+        document.getElementById('baseFee').innerText = '$' + base.toFixed(2);
+        document.getElementById('matCost').innerText = '$' + mats.toFixed(2);
+        
+        const subtotal = base + mats;
+        const gst = subtotal * 0.10;
+        const total = subtotal + gst;
+
+        document.getElementById('gstVal').innerText = '$' + gst.toFixed(2);
+        document.getElementById('totalVal').innerText = '$' + total.toFixed(2) + ' AUD';
+        document.getElementById('quoteSummary').style.display = 'block';
+    }
+
+    function printQuote() {
+        window.print();
+    }
+</script>
+
+</body>
+</html>
